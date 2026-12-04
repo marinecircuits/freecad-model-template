@@ -14,6 +14,7 @@
 - Let GitHub Actions perform the committed-model, export and parameter-edit checks. Inspect the result for the exact final commit and fix failures or deprecation warnings before reporting success.
 - Keep meaningful checks for solid validity, expected dimensions and volume, watertight and correctly oriented STL, native/STEP reopenability and parameter edits. Adapt checks when replacing the starter geometry.
 - Keep generated exports in `dist/` and workflow/release artifacts. Do not commit STL/STEP exports, CAD backups, printer G-code, credentials or build outputs.
+- Name workflow artifact bundles `<repository-name>-cad-run-<run-id>-attempt-<attempt>` so new runs and build retries have distinct downloadable ZIP names. Pass the actual build artifact name to the release job, including release-only retries. Keep model filenames unchanged and let GitHub provide the download ZIP without nesting another ZIP.
 - Work from current `main` in a new branch and open a pull request for changes to an existing repository. Follow the user's current authorization for merges and publication.
 
 ## Version and release policy

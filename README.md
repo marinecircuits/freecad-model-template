@@ -57,11 +57,20 @@ identifies the release; the included `VERSION` file contains the plain version
 `0.1.0`. Keep the metadata filenames stable: `validation.json`, `VERSION`,
 `RELEASE_NOTES.md`, `SHA256SUMS`, and `CHANGELOG.md` when one exists.
 
-The GitHub Actions artifact bundle is named **`cad-<full-commit-SHA>`**, using
-the exact commit built by that workflow run. The release job downloads that
-same bundle and uploads its files individually as release assets, preserving
-their filenames. The bundle name is separate from both the model filenames
-and the release tag.
+The GitHub Actions artifact bundle is named
+**`<repository-name>-cad-run-<run-id>-attempt-<attempt>`**. GitHub's artifact
+download adds `.zip`, for example
+`cube-60mm-cad-run-123456789-attempt-1.zip`. Each new workflow run has a new run
+ID, and rerunning the build changes the attempt number, so builds get distinct
+ZIP names even when they use the same commit. Downloading the same artifact
+again keeps the same name; the name identifies the build, not the download click.
+
+The workflow defines the name once as `CAD_ARTIFACT_NAME`. The build passes
+that name to the release job so a release-only retry still downloads the
+successful build's exact bundle. The release job uploads the files individually
+as release assets, preserving their filenames. There is no extra ZIP inside
+the downloaded ZIP. The bundle name is separate from both the model filenames
+and the `v`-prefixed release tag.
 
 ## Commitizen and releases
 
