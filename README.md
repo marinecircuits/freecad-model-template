@@ -6,9 +6,10 @@ Marine Circuits' reusable starting point for editable FreeCAD models, automated 
 
 - Start each new model at **0.1.0**.
 - Use Commitizen with **`major_version_zero = true`** during initial development. Breaking changes increase the minor version within the zero series, for example **0.1.0 → 0.2.0**.
-- Use only **`MAJOR.MINOR.PATCH`**, such as `0.1.0`, `0.1.1`, and `0.2.0`.
-- Do not use a `v` prefix, alpha, beta, release-candidate, other prerelease suffixes, or build metadata.
-- Keep `VERSION`, the Commitizen version, and release tags consistent. The release workflow rejects any version or tag that does not follow this policy.
+- Keep `VERSION` and the Commitizen version in **`MAJOR.MINOR.PATCH`** format, such as `0.1.0`, `0.1.1`, and `0.2.0`.
+- Prefix release tags with lowercase **`v`**, for example `v0.1.0`, `v0.1.1`, and `v0.2.0`. Commitizen uses `tag_format = "v$version"`.
+- Do not use alpha, beta, release-candidate, other prerelease suffixes, or build metadata.
+- Keep `VERSION` and the Commitizen version equal; the release tag must be `v` followed by that version. The release workflow rejects any version or tag that does not follow this policy.
 - Publish normal GitHub releases, never GitHub prereleases. Never replace an existing release or move an existing version tag.
 - Move to **1.0.0** only as an explicit decision. Disable `major_version_zero` when making that change.
 
@@ -20,7 +21,7 @@ The source of the starter geometry is `dimensions.json` together with the genera
 
 ## Build and export
 
-GitHub Actions runs the CAD checks and produces FreeCAD, STEP, and STL files. Pull requests and pushes to `main` produce downloadable workflow artifacts. Publishing a plain version tag creates a release only after the tagged model passes its checks.
+GitHub Actions runs the CAD checks and produces FreeCAD, STEP, and STL files. Pull requests and pushes to `main` produce downloadable workflow artifacts. Publishing a `vMAJOR.MINOR.PATCH` tag creates a release only after the tagged model passes its checks.
 
 The checks reopen the committed FreeCAD file, exercise its spreadsheet parameter, regenerate the model, reopen the exports, and check solid validity, dimensions, volume, STL watertightness and triangle orientation. Artifacts include `starter.FCStd`, `starter.step`, `starter.stl`, `validation.json`, release notes, the version and `SHA256SUMS`.
 
@@ -39,6 +40,29 @@ docker run --rm -v "$PWD:/work" --entrypoint /usr/bin/python3 freecad-template t
 
 Generated exports belong in `dist/` and in workflow or release artifacts. Do not commit generated STL/STEP files, printer G-code, FreeCAD backups, or build output.
 
+## Artifact naming
+
+Use the same model base name for the editable FreeCAD file and its exports. The
+starter uses `starter`; replace that name consistently in the generator, tests
+and workflow when creating a new model, for example `cube-60mm`.
+
+| File | Starter filename | Example for a new model |
+| --- | --- | --- |
+| Editable FreeCAD model | `starter.FCStd` | `cube-60mm.FCStd` |
+| STEP export | `starter.step` | `cube-60mm.step` |
+| STL export | `starter.stl` | `cube-60mm.stl` |
+
+These filenames have **no version suffix**. The release tag, such as `v0.1.0`,
+identifies the release; the included `VERSION` file contains the plain version
+`0.1.0`. Keep the metadata filenames stable: `validation.json`, `VERSION`,
+`RELEASE_NOTES.md`, `SHA256SUMS`, and `CHANGELOG.md` when one exists.
+
+The GitHub Actions artifact bundle is named **`cad-<full-commit-SHA>`**, using
+the exact commit built by that workflow run. The release job downloads that
+same bundle and uploads its files individually as release assets, preserving
+their filenames. The bundle name is separate from both the model filenames
+and the release tag.
+
 ## Commitizen and releases
 
 Install the pinned development dependency in a virtual environment:
@@ -54,8 +78,8 @@ Use Conventional Commits. `fix:` changes normally increase the patch version; `f
 A new repository created from this template starts at `0.1.0` and has no inherited release tags. After its first model is committed on `main`, its checks pass and `RELEASE_NOTES.md` describes it, create the initial annotated tag:
 
 ```bash
-git tag -a 0.1.0 -m "Release 0.1.0"
-git push origin 0.1.0
+git tag -a v0.1.0 -m "Release v0.1.0"
+git push origin v0.1.0
 ```
 
 For later releases, update `RELEASE_NOTES.md`, commit the changes and start from a clean working tree on current `main`:
@@ -65,7 +89,7 @@ cz bump --check-consistency
 git push --follow-tags origin main
 ```
 
-Commitizen updates `.cz.toml`, `VERSION` and `CHANGELOG.md` and creates the version commit and annotated tag. Use `cz bump` without prerelease, development-release or build-metadata flags. The CI version gate checks the requested plain three-part format independently of Commitizen.
+Commitizen updates `.cz.toml`, `VERSION` and `CHANGELOG.md` and creates the version commit and annotated `v`-prefixed tag. Use `cz bump` without prerelease, development-release or build-metadata flags. The CI version gate checks the plain three-part version and the matching `v`-prefixed tag independently of Commitizen.
 
 The tag workflow validates the exact tagged model, checks that the commit belongs to the default branch, uploads a draft release, downloads its files, verifies SHA-256 checksums and then publishes a normal release. Pull requests, ordinary `main` pushes and manual build runs produce artifacts without publishing releases. An existing release causes the publish job to stop rather than replacing its assets.
 
