@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Enforce plain semantic versions
+      - name: Enforce stable versions and v-prefixed tags
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
@@ -39,7 +39,7 @@ jobs:
           assert re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version), 'Use plain MAJOR.MINOR.PATCH only'
           config = tomllib.loads(Path('.cz.toml').read_text())['tool']['commitizen']
           assert config['version'] == version, 'VERSION and Commitizen must agree'
-          assert config['tag_format'] == '$version', 'Tags must be plain versions'
+          assert config['tag_format'] == 'v$version', 'Tags must use the v prefix'
           assert config['version_scheme'] == 'semver2'
           assert 'VERSION' in config['version_files']
           if version.startswith('0.'):
@@ -47,7 +47,7 @@ jobs:
           else:
               assert not config.get('major_version_zero', False), 'Disable major_version_zero when explicitly moving to 1.0.0'
           if os.environ['REF_TYPE'] == 'tag':
-              assert os.environ['REF_NAME'] == version, 'Release tag must exactly match VERSION; no prefixes or suffixes'
+              assert os.environ['REF_NAME'] == f'v{version}', 'Release tag must be v followed by VERSION, without a suffix'
           print(f'Version policy passed: {version}')
           PY
 
@@ -111,8 +111,9 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           git merge-base --is-ancestor "$GITHUB_SHA" "origin/$DEFAULT_BRANCH"
-          test "$(cat VERSION)" = "$GITHUB_REF_NAME"
-          test "$(cat dist/VERSION)" = "$GITHUB_REF_NAME"
+          version="$(cat VERSION)"
+          test "$GITHUB_REF_NAME" = "v$version"
+          test "$(cat dist/VERSION)" = "$version"
           (cd dist && sha256sum --strict --check SHA256SUMS)
 
       - name: Create draft, verify uploaded files, then publish
@@ -121,11 +122,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           version="$(cat VERSION)"
-          if gh release view "$version" >/dev/null 2>&1; then
-            echo "Release $version already exists; published releases must never be replaced."
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; published releases must never be replaced."
             exit 1
           fi
-          gh release create "$version" dist/* --verify-tag --draft --prerelease=false --title "$version" --notes-file RELEASE_NOTES.md
-          gh release download "$version" --dir downloaded-release
+          gh release create "$tag" dist/* --verify-tag --draft --prerelease=false --title "$tag" --notes-file RELEASE_NOTES.md
+          gh release download "$tag" --dir downloaded-release
           (cd downloaded-release && sha256sum --strict --check SHA256SUMS)
-          gh release edit "$version" --draft=false --prerelease=false --latest
+          gh release edit "$tag" --draft=false --prerelease=false --latest

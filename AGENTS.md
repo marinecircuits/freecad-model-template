@@ -19,10 +19,11 @@
 ## Version and release policy
 
 - Start each new model at `0.1.0` with Commitizen's `major_version_zero = true`.
-- Permit only plain `MAJOR.MINOR.PATCH` versions and tags. No `v` prefix, alpha, beta, rc, any other prerelease suffix or build metadata.
+- Keep `VERSION` and the Commitizen version in plain `MAJOR.MINOR.PATCH` format. Prefix release tags with lowercase `v`, for example `v0.1.0`, using Commitizen's `tag_format = "v$version"`.
+- Do not use alpha, beta, rc, any other prerelease suffix or build metadata in versions or tags.
 - Keep `VERSION` and `.cz.toml` consistent. Use Conventional Commits and Commitizen to choose the next version.
 - During the zero-major phase, breaking changes increase the minor version, for example `0.1.0` to `0.2.0`. Reaching `1.0.0` is an explicit decision that also disables `major_version_zero`.
 - Release only the exact tagged commit after its CAD checks pass. Publish normal GitHub releases, never prereleases.
 - Never overwrite an existing release, replace published assets or move an existing version tag.
 - Include native FreeCAD, STEP, STL, validation output and SHA-256 checksums in release assets. Verify downloaded assets against their checksums before declaring a release complete.
-- Keep the README's versioning and release instructions aligned with the implementation.
+- Keep the README's artifact naming, versioning and release instructions aligned with the implementation.
