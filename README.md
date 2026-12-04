@@ -22,13 +22,70 @@ The source of the starter geometry is `dimensions.json` together with the genera
 
 GitHub Actions runs the CAD checks and produces FreeCAD, STEP, and STL files. Pull requests and pushes to `main` produce downloadable workflow artifacts. Publishing a plain version tag creates a release only after the tagged model passes its checks.
 
+The checks reopen the committed FreeCAD file, exercise its spreadsheet parameter, regenerate the model, reopen the exports, and check solid validity, dimensions, volume, STL watertightness and triangle orientation. Artifacts include `starter.FCStd`, `starter.step`, `starter.stl`, `validation.json`, release notes, the version and `SHA256SUMS`.
+
+To generate the native file after changing the starter's parameters:
+
+```bash
+docker build -t freecad-template .
+docker run --rm -v "$PWD:/work" freecad-template
+```
+
+Commit the updated source and root `starter.FCStd`; GitHub runs the model checks. For a local investigation of a failed check, the same check is available as:
+
+```bash
+docker run --rm -v "$PWD:/work" --entrypoint /usr/bin/python3 freecad-template test_freecad.py
+```
+
 Generated exports belong in `dist/` and in workflow or release artifacts. Do not commit generated STL/STEP files, printer G-code, FreeCAD backups, or build output.
+
+## Commitizen and releases
+
+Install the pinned development dependency in a virtual environment:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+```
+
+Use Conventional Commits. `fix:` changes normally increase the patch version; `feat:` changes increase the minor version. With major version zero enabled, a breaking commit such as `feat!:` also increases the minor version. The configuration is in [`.cz.toml`](.cz.toml).
+
+A new repository created from this template starts at `0.1.0` and has no inherited release tags. After its first model is committed on `main`, its checks pass and `RELEASE_NOTES.md` describes it, create the initial annotated tag:
+
+```bash
+git tag -a 0.1.0 -m "Release 0.1.0"
+git push origin 0.1.0
+```
+
+For later releases, update `RELEASE_NOTES.md`, commit the changes and start from a clean working tree on current `main`:
+
+```bash
+cz bump --check-consistency
+git push --follow-tags origin main
+```
+
+Commitizen updates `.cz.toml`, `VERSION` and `CHANGELOG.md` and creates the version commit and annotated tag. Use `cz bump` without prerelease, development-release or build-metadata flags. The CI version gate checks the requested plain three-part format independently of Commitizen.
+
+The tag workflow validates the exact tagged model, checks that the commit belongs to the default branch, uploads a draft release, downloads its files, verifies SHA-256 checksums and then publishes a normal release. Pull requests, ordinary `main` pushes and manual build runs produce artifacts without publishing releases. An existing release causes the publish job to stop rather than replacing its assets.
+
+For the deliberate transition to `1.0.0`, disable `major_version_zero` in `.cz.toml` and use an explicit breaking-change release. See the upstream [Commitizen bump documentation](https://commitizen-tools.github.io/commitizen/commands/bump/) for the versioning behavior.
 
 ## Maintaining action versions
 
 Start future model repositories from the current version of this template. Before creating a new model repository, check the upstream stable releases and runtime requirements for each action, then use the reviewed versions in the template. Do not assume a copied action version remains current indefinitely.
 
 Dependabot proposes updates to GitHub Actions and the development dependencies weekly. Review and run the workflows before merging those updates. Inspect workflow logs for deprecation warnings as well as failures.
+
+The initial action versions were checked on 4 December 2026. Each of these actions uses Node.js 24:
+
+| Action | Version | Upstream release |
+| --- | --- | --- |
+| Checkout | `v7.0.1` | [actions/checkout](https://github.com/actions/checkout/releases/tag/v7.0.1) |
+| Upload artifacts | `v7.0.2` | [actions/upload-artifact](https://github.com/actions/upload-artifact/releases/tag/v7.0.2) |
+| Download artifacts | `v8.0.2` | [actions/download-artifact](https://github.com/actions/download-artifact/releases/tag/v8.0.2) |
+
+Commitizen is initially pinned to [4.20.1](https://github.com/commitizen-tools/commitizen/releases/tag/v4.20.1). Dependabot also reviews the Docker base image. The FreeCAD build runs in the Docker environment defined by `Dockerfile`, independently of the JavaScript runtime used by GitHub Actions.
 
 ## Instructions for future changes
 

@@ -1,0 +1,28 @@
+# FreeCAD model maintenance
+
+## Starting another model
+
+- Use the current `marinecircuits/freecad-model-template` template when asked to create a new FreeCAD model repository. Carry over its build, export, versioning and release workflow conventions.
+- Check upstream stable GitHub Action releases and their runtime requirements before copying workflow versions. Keep version pins current through reviewed Dependabot updates; do not copy obsolete actions from an older model repository.
+- Repository visibility is a per-project decision. This template is public; follow the user's instruction for each new model.
+- Replace the starter cube, model names, parameters, validation probes and release notes with those appropriate to the requested design. Keep useful editable native features and spreadsheet expressions.
+
+## Model changes
+
+- Treat `dimensions.json` and the generator as the reproducible source. Keep the committed native `.FCStd` consistent with them.
+- Preserve editable features and parameter expressions. Do not flatten an editable model into an opaque imported solid.
+- Let GitHub Actions perform the committed-model, export and parameter-edit checks. Inspect the result for the exact final commit and fix failures or deprecation warnings before reporting success.
+- Keep meaningful checks for solid validity, expected dimensions and volume, watertight and correctly oriented STL, native/STEP reopenability and parameter edits. Adapt checks when replacing the starter geometry.
+- Keep generated exports in `dist/` and workflow/release artifacts. Do not commit STL/STEP exports, CAD backups, printer G-code, credentials or build outputs.
+- Work from current `main` in a new branch and open a pull request for changes to an existing repository. Follow the user's current authorization for merges and publication.
+
+## Version and release policy
+
+- Start each new model at `0.1.0` with Commitizen's `major_version_zero = true`.
+- Permit only plain `MAJOR.MINOR.PATCH` versions and tags. No `v` prefix, alpha, beta, rc, any other prerelease suffix or build metadata.
+- Keep `VERSION` and `.cz.toml` consistent. Use Conventional Commits and Commitizen to choose the next version.
+- During the zero-major phase, breaking changes increase the minor version, for example `0.1.0` to `0.2.0`. Reaching `1.0.0` is an explicit decision that also disables `major_version_zero`.
+- Release only the exact tagged commit after its CAD checks pass. Publish normal GitHub releases, never prereleases.
+- Never overwrite an existing release, replace published assets or move an existing version tag.
+- Include native FreeCAD, STEP, STL, validation output and SHA-256 checksums in release assets. Verify downloaded assets against their checksums before declaring a release complete.
+- Keep the README's versioning and release instructions aligned with the implementation.

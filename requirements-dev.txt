@@ -1,0 +1,2 @@
+# Latest stable Commitizen checked 2026-12-04; Dependabot maintains this pin.
+commitizen==4.20.1
