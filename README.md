@@ -42,9 +42,7 @@ Generated exports belong in `dist/` and in workflow or release artifacts. Do not
 
 ## Artifact naming
 
-Use the same model base name for the editable FreeCAD file and its exports. The
-starter uses `starter`; replace that name consistently in the generator, tests
-and workflow when creating a new model, for example `cube-60mm`.
+Use the same model base name for the editable FreeCAD file and its exports. The starter uses `starter`; replace that name consistently in the generator, tests and workflow when creating a new model, for example `cube-60mm`.
 
 | File | Starter filename | Example for a new model |
 | --- | --- | --- |
@@ -52,16 +50,11 @@ and workflow when creating a new model, for example `cube-60mm`.
 | STEP export | `starter.step` | `cube-60mm.step` |
 | STL export | `starter.stl` | `cube-60mm.stl` |
 
-These filenames have **no version suffix**. The release tag, such as `v0.1.0`,
-identifies the release; the included `VERSION` file contains the plain version
-`0.1.0`. Keep the metadata filenames stable: `validation.json`, `VERSION`,
-`RELEASE_NOTES.md`, `SHA256SUMS`, and `CHANGELOG.md` when one exists.
+These filenames have **no version suffix**. The release tag, such as `v0.1.0`, identifies the release; the included `VERSION` file contains the plain version `0.1.0`. Keep the metadata filenames stable: `validation.json`, `VERSION`, `RELEASE_NOTES.md`, `SHA256SUMS`, and `CHANGELOG.md` when one exists.
 
-The GitHub Actions artifact bundle is named **`cad-<full-commit-SHA>`**, using
-the exact commit built by that workflow run. The release job downloads that
-same bundle and uploads its files individually as release assets, preserving
-their filenames. The bundle name is separate from both the model filenames
-and the release tag.
+Each GitHub Actions run uploads a **ZIP artifact** named `cad-<run-id>-<run-attempt>.zip`. GitHub packages the uploaded files as a ZIP automatically when you download the artifact. The run ID makes the name unique across workflow runs, and the attempt number makes a rerun unique too, even when it builds the same commit. For example, a first run might download as `cad-123456789-1.zip`; a rerun would be `cad-123456789-2.zip`. This prevents a later download from having the same artifact filename as an earlier run.
+
+The release job downloads the artifact from that exact run and uploads its files individually as release assets, preserving the CAD filenames. The run-specific ZIP name is separate from both the model filenames and the release tag.
 
 ## Commitizen and releases
 
