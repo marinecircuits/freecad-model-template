@@ -23,7 +23,7 @@ The source of the starter geometry is `dimensions.json` together with the genera
 
 GitHub Actions runs the CAD checks and produces FreeCAD, STEP, and STL files. Pull requests and pushes to `main` produce downloadable workflow artifacts. Publishing a `vMAJOR.MINOR.PATCH` tag creates a release only after the tagged model passes its checks.
 
-The checks reopen the committed FreeCAD file, exercise its spreadsheet parameter, regenerate the model, reopen the exports, and check solid validity, dimensions, volume, STL watertightness and triangle orientation. Artifacts include `starter.FCStd`, `starter.step`, `starter.stl`, `validation.json`, release notes, the version and `SHA256SUMS`.
+The checks reopen the committed FreeCAD file, exercise its spreadsheet parameter, regenerate the model, reopen the exports, and check solid validity, dimensions, volume, STL watertightness and triangle orientation. Artifacts include the versioned FreeCAD, STEP and STL files, `validation.json`, release notes, the version and `SHA256SUMS`.
 
 To generate the native file after changing the starter's parameters:
 
@@ -46,15 +46,16 @@ Use the same model base name for the editable FreeCAD file and its exports. The
 starter uses `starter`; replace that name consistently in the generator, tests
 and workflow when creating a new model, for example `cube-60mm`.
 
-| File | Starter filename | Example for a new model |
+| File | Local starter filename | Packaged filename for `v0.1.0` |
 | --- | --- | --- |
-| Editable FreeCAD model | `starter.FCStd` | `cube-60mm.FCStd` |
-| STEP export | `starter.step` | `cube-60mm.step` |
-| STL export | `starter.stl` | `cube-60mm.stl` |
+| Editable FreeCAD model | `starter.FCStd` | `starter-v0.1.0.FCStd` |
+| STEP export | `starter.step` | `starter-v0.1.0.step` |
+| STL export | `starter.stl` | `starter-v0.1.0.stl` |
 
-These filenames have **no version suffix**. The release tag, such as `v0.1.0`,
-identifies the release; the included `VERSION` file contains the plain version
-`0.1.0`. Keep the metadata filenames stable: `validation.json`, `VERSION`,
+Both GitHub Actions bundles and GitHub releases append `-vMAJOR.MINOR.PATCH`
+before each CAD extension. The workflow uses the version from `VERSION` and
+checks that it matches the tag for a release. Checksums use the packaged
+filenames. The metadata filenames are `validation.json`, `VERSION`,
 `RELEASE_NOTES.md`, `SHA256SUMS`, and `CHANGELOG.md` when one exists.
 
 The GitHub Actions artifact bundle is named

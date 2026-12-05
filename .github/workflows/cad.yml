@@ -68,7 +68,7 @@ jobs:
       - name: Validate generated editable model
         run: docker run --rm -v "$PWD:/work" --entrypoint /usr/bin/python3 freecad-template test_freecad.py dist/starter.FCStd
 
-      - name: Prepare release metadata and checksums
+      - name: Version CAD filenames and prepare checksums
         run: |
           sudo chown -R "$(id -u):$(id -g)" dist
           cp VERSION RELEASE_NOTES.md dist/
@@ -77,6 +77,10 @@ jobs:
           import hashlib
           from pathlib import Path
           directory = Path('dist')
+          tag = f"v{(directory / 'VERSION').read_text().strip()}"
+          for path in sorted(directory.iterdir()):
+              if path.is_file() and path.suffix.lower() in {'.fcstd', '.step', '.stl'}:
+                  path.rename(path.with_stem(f'{path.stem}-{tag}'))
           files = sorted(path for path in directory.iterdir() if path.is_file() and path.name != 'SHA256SUMS')
           checksums = ''.join(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n' for path in files)
           (directory / 'SHA256SUMS').write_text(checksums)
