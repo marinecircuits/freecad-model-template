@@ -127,6 +127,8 @@ jobs:
           test "$GITHUB_REF_NAME" = "v$version"
           test "$(cat dist/VERSION)" = "$version"
           (cd dist && sha256sum --strict --check SHA256SUMS)
+          python3 package_release.py "$GITHUB_REF_NAME"
+          (cd dist/release && sha256sum -- *.zip) > "$RUNNER_TEMP/cad-release-sha256sums"
 
       - name: Create draft, verify uploaded files, then publish
         env:
@@ -139,7 +141,7 @@ jobs:
             echo "Release $tag already exists; published releases must never be replaced."
             exit 1
           fi
-          gh release create "$tag" dist/* --verify-tag --draft --prerelease=false --title "$tag" --notes-file RELEASE_NOTES.md
+          gh release create "$tag" dist/release/*.zip --verify-tag --draft --prerelease=false --title "$tag" --notes-file RELEASE_NOTES.md
           gh release download "$tag" --dir downloaded-release
-          (cd downloaded-release && sha256sum --strict --check SHA256SUMS)
+          (cd downloaded-release && sha256sum --strict --check "$RUNNER_TEMP/cad-release-sha256sums")
           gh release edit "$tag" --draft=false --prerelease=false --latest

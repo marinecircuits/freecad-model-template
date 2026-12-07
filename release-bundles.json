@@ -1,0 +1,7 @@
+{
+  "bundles": {
+    "starter": ["starter"]
+  },
+  "shared": ["validation.json", "VERSION", "RELEASE_NOTES.md"],
+  "optional_shared": ["CHANGELOG.md"]
+}

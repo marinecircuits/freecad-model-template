@@ -68,10 +68,16 @@ again keeps the same name; the name identifies the build, not the download click
 
 The workflow defines the name once as `CAD_ARTIFACT_NAME`. The build passes
 that name to the release job so a release-only retry still downloads the
-successful build's exact bundle. The release job uploads the files individually
-as release assets, preserving their filenames. There is no extra ZIP inside
-the downloaded ZIP. The bundle name is separate from both the model filenames
-and the `v`-prefixed release tag.
+successful build's exact bundle. GitHub provides a single ZIP of the build files.
+
+Each GitHub release offers one ZIP per model variant, for example
+`starter-v0.1.0.zip`. Give each variant an explicit name, including the default
+when several variants exist. Configure `release-bundles.json` with a bundle name
+and the CAD file stems for each variant. Include any shared parts in each
+applicable bundle. Every ZIP contains the variant's FreeCAD, STEP and STL files,
+its shared parts, validation report, other shared metadata and a `SHA256SUMS`
+file for its contents. When a build renders a preview, add it to `shared` so it
+appears in every ZIP.
 
 ## Commitizen and releases
 
@@ -101,7 +107,7 @@ git push --follow-tags origin main
 
 Commitizen updates `.cz.toml`, `VERSION` and `CHANGELOG.md` and creates the version commit and annotated `v`-prefixed tag. Use `cz bump` without prerelease, development-release or build-metadata flags. The CI version gate checks the plain three-part version and the matching `v`-prefixed tag independently of Commitizen.
 
-The tag workflow validates the exact tagged model, checks that the commit belongs to the default branch, uploads a draft release, downloads its files, verifies SHA-256 checksums and then publishes a normal release. Pull requests, ordinary `main` pushes and manual build runs produce artifacts without publishing releases. An existing release causes the publish job to stop rather than replacing its assets.
+The tag workflow validates the exact tagged model, checks that the commit belongs to the default branch, uploads the ZIPs to a draft release, downloads them, verifies their SHA-256 checksums and then publishes a normal release. Pull requests, ordinary `main` pushes and manual build runs produce artifacts without publishing releases. An existing release causes the publish job to stop rather than replacing its assets.
 
 For the deliberate transition to `1.0.0`, disable `major_version_zero` in `.cz.toml` and use an explicit breaking-change release. See the upstream [Commitizen bump documentation](https://commitizen-tools.github.io/commitizen/commands/bump/) for the versioning behavior.
 
