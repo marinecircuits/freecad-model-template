@@ -27,5 +27,5 @@
 - During the zero-major phase, breaking changes increase the minor version, for example `0.1.0` to `0.2.0`. Reaching `1.0.0` is an explicit decision that also disables `major_version_zero`.
 - Release only the exact tagged commit after its CAD checks pass. Publish normal GitHub releases, never prereleases.
 - Never overwrite an existing release, replace published assets or move an existing version tag.
-- Include native FreeCAD, STEP, STL, validation output and SHA-256 checksums in release assets. Verify downloaded assets against their checksums before declaring a release complete.
+- Publish one versioned ZIP per model variant. Include the variant name in the ZIP and CAD filenames, even for the default variant. Include native FreeCAD, STEP and STL files for the variant and any shared parts, along with validation output, available previews and SHA-256 checksums. Duplicate shared files across ZIPs so each download is complete. Define the bundles in `release-bundles.json` and verify the uploaded ZIPs before publishing.
 - Keep the README's artifact naming, versioning and release instructions aligned with the implementation.
