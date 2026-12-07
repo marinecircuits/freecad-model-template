@@ -9,7 +9,7 @@ Marine Circuits' reusable starting point for editable FreeCAD models, automated 
 - Keep `VERSION` and the Commitizen version in **`MAJOR.MINOR.PATCH`** format, such as `0.1.0`, `0.1.1`, and `0.2.0`.
 - Prefix release tags with lowercase **`v`**, for example `v0.1.0`, `v0.1.1`, and `v0.2.0`. Commitizen uses `tag_format = "v$version"`.
 - Do not use alpha, beta, release-candidate, other prerelease suffixes, or build metadata.
-- Keep `VERSION` and the Commitizen version equal; the release tag must be `v` followed by that version. The release workflow rejects any version or tag that does not follow this policy.
+- Keep `VERSION` and the Commitizen version equal; the release workflow tags each release `v` followed by that version and rejects any version that does not follow this policy. Do not push version tags by hand.
 - Publish normal GitHub releases, never GitHub prereleases. Never replace an existing release or move an existing version tag.
 - Move to **1.0.0** only as an explicit decision. Disable `major_version_zero` when making that change.
 
@@ -21,7 +21,7 @@ The source of the starter geometry is `dimensions.json` together with the genera
 
 ## Build and export
 
-GitHub Actions runs the CAD checks and produces FreeCAD, STEP, and STL files. Pull requests and pushes to `main` produce downloadable workflow artifacts. Publishing a `vMAJOR.MINOR.PATCH` tag creates a release only after the tagged model passes its checks.
+GitHub Actions runs the CAD checks and produces FreeCAD, STEP, and STL files. Pull requests and pushes to `main` produce downloadable workflow artifacts. A push to `main` with a new version tags and releases that commit only after its model passes the checks.
 
 The checks reopen the committed FreeCAD file, exercise its spreadsheet parameter, regenerate the model, reopen the exports, and check solid validity, dimensions, volume, STL watertightness and triangle orientation. Artifacts include the versioned FreeCAD, STEP and STL files, `validation.json`, release notes, the version and `SHA256SUMS`.
 
@@ -53,8 +53,8 @@ and workflow when creating a new model, for example `cube-60mm`.
 | STL export | `starter.stl` | `starter-v0.1.0.stl` |
 
 Both GitHub Actions bundles and GitHub releases append `-vMAJOR.MINOR.PATCH`
-before each CAD extension. The workflow uses the version from `VERSION` and
-checks that it matches the tag for a release. Checksums use the packaged
+before each CAD extension. The workflow uses the version from `VERSION`, which
+also names the release tag. Checksums use the packaged
 filenames. The metadata filenames are `validation.json`, `VERSION`,
 `RELEASE_NOTES.md`, `SHA256SUMS`, and `CHANGELOG.md` when one exists.
 
@@ -91,23 +91,22 @@ python -m pip install -r requirements-dev.txt
 
 Use Conventional Commits. `fix:` changes normally increase the patch version; `feat:` changes increase the minor version. With major version zero enabled, a breaking commit such as `feat!:` also increases the minor version. The configuration is in [`.cz.toml`](.cz.toml).
 
-A new repository created from this template starts at `0.1.0` and has no inherited release tags. After its first model is committed on `main`, its checks pass and `RELEASE_NOTES.md` describes it, create the initial annotated tag:
+The release workflow creates the version tags; do not push them by hand. A push to `main` releases when the repository has no `v` tag for its `VERSION` yet:
+
+- The template repository never publishes. Neither does a repository whose `release-bundles.json` still names `starter`, so a new repository does not release the starter cube.
+- A new repository created from this template starts at `0.1.0` and has no inherited release tags. The first push to `main` after the starter is replaced, its checks pass and `RELEASE_NOTES.md` describes the model releases `v0.1.0`.
+- If the tag already exists on an earlier commit, the version was not increased and nothing is released, so ordinary changes and Dependabot updates do not publish.
+
+For later releases, prepare the version change on a branch from current `main`. Update `RELEASE_NOTES.md` and commit it, then update the version files without creating a tag:
 
 ```bash
-git tag -a v0.1.0 -m "Release v0.1.0"
-git push origin v0.1.0
+cz bump --version-files-only --check-consistency --yes
+git commit -am "chore(release): <old version> → $(cat VERSION)"
 ```
 
-For later releases, update `RELEASE_NOTES.md`, commit the changes and start from a clean working tree on current `main`:
+Commitizen updates `.cz.toml`, `VERSION` and `CHANGELOG.md`. Use `cz bump` without prerelease, development-release or build-metadata flags. The CI version gate checks the plain three-part version independently of Commitizen. Open a pull request, or push the commit if `main` accepts direct pushes; the release happens when the change reaches `main`.
 
-```bash
-cz bump --check-consistency
-git push --follow-tags origin main
-```
-
-Commitizen updates `.cz.toml`, `VERSION` and `CHANGELOG.md` and creates the version commit and annotated `v`-prefixed tag. Use `cz bump` without prerelease, development-release or build-metadata flags. The CI version gate checks the plain three-part version and the matching `v`-prefixed tag independently of Commitizen.
-
-The tag workflow validates the exact tagged model, checks that the commit belongs to the default branch, uploads the ZIPs to a draft release, downloads them, verifies their SHA-256 checksums and then publishes a normal release. Pull requests, ordinary `main` pushes and manual build runs produce artifacts without publishing releases. An existing release causes the publish job to stop rather than replacing its assets.
+The release job validates the exact pushed model, checks the tested artifacts, creates an annotated `vMAJOR.MINOR.PATCH` tag on that commit, uploads the ZIPs to a draft release, downloads them, verifies their SHA-256 checksums and then publishes a normal release. Pull requests and manual build runs produce artifacts without publishing releases. If a run fails after creating the tag, rerunning it resumes: it replaces only an unpublished draft and never changes a published release or an existing tag.
 
 For the deliberate transition to `1.0.0`, disable `major_version_zero` in `.cz.toml` and use an explicit breaking-change release. See the upstream [Commitizen bump documentation](https://commitizen-tools.github.io/commitizen/commands/bump/) for the versioning behavior.
 

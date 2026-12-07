@@ -25,7 +25,9 @@
 - Do not use alpha, beta, rc, any other prerelease suffix or build metadata in versions or tags.
 - Keep `VERSION` and `.cz.toml` consistent. Use Conventional Commits and Commitizen to choose the next version.
 - During the zero-major phase, breaking changes increase the minor version, for example `0.1.0` to `0.2.0`. Reaching `1.0.0` is an explicit decision that also disables `major_version_zero`.
-- Release only the exact tagged commit after its CAD checks pass. Publish normal GitHub releases, never prereleases.
+- Let the release workflow create version tags: a push to `main` whose `VERSION` has no `v` tag yet tags the exact tested commit and publishes it. Prepare releases with `cz bump --version-files-only` and a commit; do not push version tags by hand.
+- Keep the release guards: the template repository and any repository whose `release-bundles.json` still names `starter` never publish.
+- Release only the exact tested commit after its CAD checks pass. Publish normal GitHub releases, never prereleases.
 - Never overwrite an existing release, replace published assets or move an existing version tag.
 - Publish one versioned ZIP per model variant. Include the variant name in the ZIP and CAD filenames, even for the default variant. Include native FreeCAD, STEP and STL files for the variant and any shared parts, along with validation output, available previews and SHA-256 checksums. Duplicate shared files across ZIPs so each download is complete. Define the bundles in `release-bundles.json` and verify the uploaded ZIPs before publishing.
 - Keep the README's artifact naming, versioning and release instructions aligned with the implementation.
